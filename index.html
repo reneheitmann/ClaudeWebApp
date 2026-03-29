@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Wizard Punktezähler</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:   #1a6b2e;
+      --green2:  #145522;
+      --gold:    #c9a227;
+      --gold2:   #a07d10;
+      --red:     #c0392b;
+      --blue:    #2471a3;
+      --bg:      #0f3d1a;
+      --card:    #1e5230;
+      --card2:   #174024;
+      --text:    #f0e6c8;
+      --muted:   #a8c8a0;
+      --radius:  12px;
+      --shadow:  0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── Header ── */
+    header {
+      width: 100%;
+      background: var(--card2);
+      border-bottom: 2px solid var(--gold);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 {
+      font-size: 1.5rem;
+      color: var(--gold);
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    header h1 span { font-size: 1.6rem; }
+    #roundBadge {
+      background: var(--gold);
+      color: #1a1a1a;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
+      display: none;
+    }
+
+    /* ── Main ── */
+    main {
+      width: 100%;
+      max-width: 600px;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(201,162,39,0.25);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      font-size: 1.1rem;
+      color: var(--gold);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Form elements ── */
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(201,162,39,0.3);
+      background: var(--card2);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+    input[type="number"] { -moz-appearance: textfield; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    .form-row { margin-bottom: 14px; }
+
+    /* ── Toggle / Switch ── */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--card2);
+      border-radius: 8px;
+      border: 1px solid rgba(201,162,39,0.2);
+    }
+    .toggle-label { font-size: 0.9rem; flex: 1; }
+    .toggle-label small { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0;
+      background: #333;
+      border-radius: 13px;
+      cursor: pointer;
+      transition: background .3s;
+    }
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 20px; height: 20px;
+      left: 3px; top: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: transform .3s;
+    }
+    input:checked + .slider { background: var(--gold); }
+    input:checked + .slider::before { transform: translateX(22px); }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 24px;
+      border-radius: 8px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter .15s, transform .1s;
+      width: 100%;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-gold { background: var(--gold); color: #1a1a1a; }
+    .btn-gold:hover { filter: brightness(1.1); }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+    }
+    .btn-outline:hover { background: rgba(201,162,39,0.1); }
+    .btn-danger { background: var(--red); color: white; }
+    .btn-sm { padding: 7px 14px; font-size: 0.85rem; width: auto; }
+    .btn-row { display: flex; gap: 10px; }
+    .btn-row .btn { flex: 1; }
+
+    /* ── Player name inputs ── */
+    #playerNames { display: flex; flex-direction: column; gap: 8px; }
+    .player-name-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .player-name-row .player-num {
+      background: var(--gold);
+      color: #1a1a1a;
+      font-weight: 700;
+      font-size: 0.8rem;
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ── Bid/Trick input table ── */
+    .player-input-list { display: flex; flex-direction: column; gap: 10px; }
+    .player-input-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--card2);
+      border-radius: 8px;
+      border: 1px solid rgba(201,162,39,0.15);
+    }
+    .player-input-row.active-player {
+      border-color: var(--gold);
+      background: rgba(201,162,39,0.08);
+    }
+    .player-input-row.locked { opacity: 0.6; }
+    .player-input-row .player-info { display: flex; align-items: center; gap: 8px; }
+    .player-input-row .player-info .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+    .player-name-label { font-weight: 600; font-size: 0.95rem; }
+    .player-sub-label { font-size: 0.78rem; color: var(--muted); }
+    .num-input-wrap { display: flex; align-items: center; gap: 6px; }
+    .num-btn {
+      width: 34px; height: 34px;
+      border-radius: 6px;
+      border: 1px solid rgba(201,162,39,0.4);
+      background: var(--card);
+      color: var(--text);
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .15s;
+      flex-shrink: 0;
+    }
+    .num-btn:hover { background: rgba(201,162,39,0.15); }
+    .num-btn:active { background: rgba(201,162,39,0.3); }
+    .num-display {
+      width: 40px;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    /* ── Info bar ── */
+    .info-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .info-chip {
+      background: var(--card2);
+      border: 1px solid rgba(201,162,39,0.25);
+      border-radius: 99px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+    }
+    .info-chip strong { color: var(--text); }
+    .info-chip.warn { border-color: #e67e22; color: #e67e22; }
+    .info-chip.ok { border-color: #27ae60; color: #27ae60; }
+
+    /* ── Scoreboard ── */
+    .score-table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 8px 10px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      white-space: nowrap;
+    }
+    th {
+      background: var(--card2);
+      color: var(--gold);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      position: sticky;
+      top: 0;
+    }
+    td:first-child, th:first-child { text-align: left; }
+    tr:hover td { background: rgba(255,255,255,0.03); }
+    .score-pos { color: #27ae60; }
+    .score-neg { color: var(--red); }
+    .score-zero { color: var(--muted); }
+    .rank-1 { color: var(--gold); font-weight: 700; }
+    .total-col { font-weight: 700; }
+
+    /* ── Round result card ── */
+    .result-list { display: flex; flex-direction: column; gap: 8px; }
+    .result-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--card2);
+      border-radius: 8px;
+      gap: 8px;
+    }
+    .result-row .result-name { font-weight: 600; }
+    .result-row .result-detail { font-size: 0.8rem; color: var(--muted); }
+    .result-score {
+      font-size: 1.1rem;
+      font-weight: 700;
+      min-width: 50px;
+      text-align: right;
+    }
+
+    /* ── Final podium ── */
+    .podium { display: flex; flex-direction: column; gap: 10px; }
+    .podium-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      background: var(--card2);
+      border-radius: 10px;
+      border: 1px solid rgba(201,162,39,0.15);
+    }
+    .podium-row.first { border-color: var(--gold); background: rgba(201,162,39,0.08); }
+    .podium-row.second { border-color: #a0a0a0; }
+    .podium-row.third { border-color: #cd7f32; }
+    .podium-medal { font-size: 1.6rem; width: 36px; text-align: center; }
+    .podium-name { font-size: 1.05rem; font-weight: 700; flex: 1; }
+    .podium-score { font-size: 1.2rem; font-weight: 700; color: var(--gold); }
+
+    /* ── Phase indicator ── */
+    .phase-indicator {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .phase-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .phase-dot.active { background: var(--gold); }
+
+    /* ── Dealer badge ── */
+    .dealer-badge {
+      display: inline-block;
+      background: var(--gold2);
+      color: #1a1a1a;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      margin-left: 4px;
+    }
+
+    /* ── Error ── */
+    .error-msg {
+      background: rgba(192,57,43,0.2);
+      border: 1px solid var(--red);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      color: #e74c3c;
+      display: none;
+    }
+    .error-msg.show { display: block; }
+
+    /* ── Hint ── */
+    .hint-box {
+      background: rgba(201,162,39,0.1);
+      border: 1px solid rgba(201,162,39,0.35);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: var(--gold);
+      display: none;
+    }
+    .hint-box.show { display: flex; align-items: flex-start; gap: 8px; }
+
+    /* ── Hidden ── */
+    .hidden { display: none !important; }
+
+    /* ── Section title ── */
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 400px) {
+      main { padding: 14px 10px 40px; }
+      .card { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1><span>🧙</span> Wizard</h1>
+  <div id="roundBadge"></div>
+</header>
+
+<main>
+
+  <!-- ══════════════ SETUP ══════════════ -->
+  <div id="phaseSetup">
+    <div class="card">
+      <h2>⚙️ Spielaufbau</h2>
+
+      <div class="form-row">
+        <label for="numPlayersSelect">Anzahl Spieler</label>
+        <select id="numPlayersSelect" onchange="updatePlayerNameInputs()">
+          <option value="3">3 Spieler</option>
+          <option value="4" selected>4 Spieler</option>
+          <option value="5">5 Spieler</option>
+          <option value="6">6 Spieler</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <label>Spielernamen</label>
+        <div id="playerNames"></div>
+      </div>
+
+      <div class="form-row">
+        <div class="toggle-row">
+          <div class="toggle-label">
+            Sonderregel aktiv
+            <small>Gesamtansagen ≠ Rundenanzahl (letzter Bieter eingeschränkt)</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="specialRuleToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div id="setupInfo" class="info-bar" style="margin-bottom:16px;"></div>
+
+      <button class="btn btn-gold" onclick="startGame()">🃏 Spiel starten</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ BIDDING ══════════════ -->
+  <div id="phaseBidding" class="hidden">
+    <div class="card">
+      <div class="phase-indicator">
+        <div class="phase-dot active"></div>
+        <span>Ansage</span>
+        <div class="phase-dot" style="margin-left:8px;"></div>
+        <span>Auswertung</span>
+      </div>
+      <h2>🗣️ Ansage – Runde <span id="biddingRoundNum"></span></h2>
+
+      <div class="info-bar" style="margin-bottom:14px;" id="biddingInfoBar"></div>
+
+      <div id="biddingHint" class="hint-box">
+        <span>ℹ️</span>
+        <span id="biddingHintText"></span>
+      </div>
+      <div style="height:10px"></div>
+
+      <div class="player-input-list" id="biddingList"></div>
+
+      <div id="biddingError" class="error-msg"></div>
+      <div style="height:14px"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-gold" onclick="confirmBids()">Weiter zur Auswertung →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ RESULTS ══════════════ -->
+  <div id="phaseResults" class="hidden">
+    <div class="card">
+      <div class="phase-indicator">
+        <div class="phase-dot"></div>
+        <span>Ansage</span>
+        <div class="phase-dot active" style="margin-left:8px;"></div>
+        <span>Auswertung</span>
+      </div>
+      <h2>✋ Stiche erfassen – Runde <span id="resultsRoundNum"></span></h2>
+
+      <div class="info-bar" style="margin-bottom:14px;" id="resultsInfoBar"></div>
+
+      <div class="player-input-list" id="resultsList"></div>
+
+      <div id="resultsError" class="error-msg"></div>
+      <div style="height:14px"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-gold" onclick="confirmResults()">Punkte berechnen →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ ROUND END ══════════════ -->
+  <div id="phaseRoundEnd" class="hidden">
+    <div class="card">
+      <h2>📊 Runde <span id="roundEndNum"></span> – Ergebnis</h2>
+      <div class="result-list" id="roundResultList"></div>
+    </div>
+
+    <div class="card">
+      <h2>🏆 Zwischenstand</h2>
+      <div class="score-table-wrap">
+        <table id="scoreTable"></table>
+      </div>
+    </div>
+
+    <button class="btn btn-gold" id="nextRoundBtn" onclick="nextRound()">Nächste Runde →</button>
+  </div>
+
+  <!-- ══════════════ GAME END ══════════════ -->
+  <div id="phaseGameEnd" class="hidden">
+    <div class="card">
+      <h2>🎉 Spielende – Endstand</h2>
+      <div class="podium" id="finalPodium"></div>
+    </div>
+
+    <div class="card">
+      <h2>📋 Gesamtübersicht</h2>
+      <div class="score-table-wrap">
+        <table id="finalScoreTable"></table>
+      </div>
+    </div>
+
+    <button class="btn btn-outline" onclick="resetGame()">↩ Neues Spiel</button>
+  </div>
+
+</main>
+
+<script>
+// ──────────────────────────────────────────
+//  State
+// ──────────────────────────────────────────
+const G = {
+  phase: 'setup',
+  players: [],        // [{name, color}]
+  maxRounds: 0,
+  currentRound: 1,
+  dealerIndex: 0,     // rotates each round
+  specialRule: false,
+  bids:   [],         // bids[round-1][playerIndex]
+  tricks: [],         // tricks[round-1][playerIndex]
+  scores: [],         // scores[round-1][playerIndex]  (delta per round)
+  totals: [],         // totals[playerIndex]
+};
+
+const PLAYER_COLORS = ['#e74c3c','#3498db','#2ecc71','#f39c12','#9b59b6','#1abc9c'];
+
+// ──────────────────────────────────────────
+//  Setup
+// ──────────────────────────────────────────
+function updatePlayerNameInputs() {
+  const n = parseInt(document.getElementById('numPlayersSelect').value);
+  const container = document.getElementById('playerNames');
+  container.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const prev = container.querySelector(`#pname_${i}`)?.value || `Spieler ${i+1}`;
+    container.insertAdjacentHTML('beforeend', `
+      <div class="player-name-row">
+        <div class="player-num" style="background:${PLAYER_COLORS[i]}">${i+1}</div>
+        <input type="text" id="pname_${i}" value="Spieler ${i+1}" maxlength="20"
+               placeholder="Name Spieler ${i+1}">
+      </div>
+    `);
+  }
+  updateSetupInfo();
+}
+
+function updateSetupInfo() {
+  const n = parseInt(document.getElementById('numPlayersSelect').value);
+  const maxR = Math.floor(60 / n);
+  document.getElementById('setupInfo').innerHTML = `
+    <div class="info-chip"><strong>${n}</strong> Spieler</div>
+    <div class="info-chip"><strong>${maxR}</strong> Runden</div>
+    <div class="info-chip"><strong>60</strong> Karten</div>
+  `;
+}
+
+function startGame() {
+  const n = parseInt(document.getElementById('numPlayersSelect').value);
+  G.players = [];
+  for (let i = 0; i < n; i++) {
+    const name = document.getElementById(`pname_${i}`).value.trim() || `Spieler ${i+1}`;
+    G.players.push({ name, color: PLAYER_COLORS[i] });
+  }
+  G.maxRounds   = Math.floor(60 / n);
+  G.specialRule = document.getElementById('specialRuleToggle').checked;
+  G.currentRound = 1;
+  G.dealerIndex  = 0;
+  G.bids   = [];
+  G.tricks = [];
+  G.scores = [];
+  G.totals = new Array(n).fill(0);
+
+  showPhase('bidding');
+  renderBiddingPhase();
+}
+
+// ──────────────────────────────────────────
+//  Phase rendering helpers
+// ──────────────────────────────────────────
+function showPhase(phase) {
+  ['Setup','Bidding','Results','RoundEnd','GameEnd'].forEach(p =>
+    document.getElementById('phase'+p).classList.toggle('hidden', p.toLowerCase() !== phase)
+  );
+  const badge = document.getElementById('roundBadge');
+  if (phase === 'setup') {
+    badge.style.display = 'none';
+  } else {
+    badge.style.display = 'inline-block';
+    badge.textContent = `Runde ${G.currentRound} / ${G.maxRounds}`;
+  }
+  window.scrollTo(0, 0);
+}
+
+// ──────────────────────────────────────────
+//  Bidding Phase
+// ──────────────────────────────────────────
+function biddingOrder() {
+  // First bidder = dealer+1, last bidder = dealer
+  const n = G.players.length;
+  const order = [];
+  for (let i = 1; i <= n; i++) order.push((G.dealerIndex + i) % n);
+  return order;
+}
+
+function renderBiddingPhase() {
+  document.getElementById('biddingRoundNum').textContent = G.currentRound;
+  document.getElementById('biddingError').classList.remove('show');
+  document.getElementById('biddingHint').classList.remove('show');
+
+  const n = G.players.length;
+  const r = G.currentRound;
+  const order = biddingOrder();
+  const dealer = G.dealerIndex;
+
+  document.getElementById('biddingInfoBar').innerHTML = `
+    <div class="info-chip">🃏 <strong>${r}</strong> Karte${r>1?'n':''} pro Spieler</div>
+    <div class="info-chip">🔄 Geber: <strong>${G.players[dealer].name}</strong></div>
+    ${G.specialRule ? '<div class="info-chip warn">⚠️ Sonderregel aktiv</div>' : ''}
+  `;
+
+  const list = document.getElementById('biddingList');
+  list.innerHTML = '';
+  order.forEach((pi, idx) => {
+    const isLast = idx === n - 1;
+    const p = G.players[pi];
+    list.insertAdjacentHTML('beforeend', `
+      <div class="player-input-row" id="bid_row_${pi}">
+        <div class="player-info">
+          <div class="dot" style="background:${p.color}"></div>
+          <div>
+            <div class="player-name-label">${p.name}${isLast ? '<span class="dealer-badge">Geber</span>' : ''}</div>
+            <div class="player-sub-label">Wieviele Stiche sagst du an?</div>
+          </div>
+        </div>
+        <div class="num-input-wrap">
+          <button class="num-btn" onclick="changeBidValue(${pi}, -1)">−</button>
+          <div class="num-display" id="bid_val_${pi}">0</div>
+          <button class="num-btn" onclick="changeBidValue(${pi}, +1)">+</button>
+        </div>
+      </div>
+    `);
+  });
+
+  if (G.specialRule) {
+    updateBiddingHint();
+  }
+}
+
+function changeBidValue(pi, delta) {
+  const el = document.getElementById(`bid_val_${pi}`);
+  const cur = parseInt(el.textContent) || 0;
+  const next = Math.max(0, Math.min(G.currentRound, cur + delta));
+  el.textContent = next;
+  if (G.specialRule) updateBiddingHint();
+}
+
+function getCurrentBidSum() {
+  let sum = 0;
+  G.players.forEach((_, pi) => {
+    const el = document.getElementById(`bid_val_${pi}`);
+    if (el) sum += parseInt(el.textContent) || 0;
+  });
+  return sum;
+}
+
+function updateBiddingHint() {
+  const r = G.currentRound;
+  const order = biddingOrder();
+  const dealer = order[order.length - 1]; // last bidder
+  const dealerEl = document.getElementById(`bid_val_${dealer}`);
+  if (!dealerEl) return;
+
+  const sumWithoutDealer = getCurrentBidSum() - (parseInt(dealerEl.textContent) || 0);
+  const forbidden = r - sumWithoutDealer;
+  const hint = document.getElementById('biddingHint');
+  const hintText = document.getElementById('biddingHintText');
+
+  if (forbidden >= 0 && forbidden <= r) {
+    hint.classList.add('show');
+    hintText.textContent =
+      `Sonderregel: ${G.players[dealer].name} (Geber) darf nicht ${forbidden} ansagen, ` +
+      `da die Gesamtansagen sonst gleich der Rundenanzahl (${r}) wären.`;
+  } else {
+    hint.classList.remove('show');
+  }
+}
+
+function confirmBids() {
+  const n = G.players.length;
+  const r = G.currentRound;
+  const order = biddingOrder();
+  const dealer = order[order.length - 1];
+  const errEl = document.getElementById('biddingError');
+
+  const bidRow = new Array(n);
+  order.forEach(pi => {
+    bidRow[pi] = parseInt(document.getElementById(`bid_val_${pi}`).textContent) || 0;
+  });
+
+  // Validate special rule
+  if (G.specialRule) {
+    const total = bidRow.reduce((a, b) => a + b, 0);
+    if (total === r) {
+      errEl.textContent =
+        `Sonderregel verletzt: Gesamtansagen (${total}) = Rundenanzahl (${r}). ` +
+        `${G.players[dealer].name} muss eine andere Zahl ansagen.`;
+      errEl.classList.add('show');
+      return;
+    }
+  }
+  errEl.classList.remove('show');
+
+  G.bids.push(bidRow);
+  showPhase('results');
+  renderResultsPhase();
+}
+
+// ──────────────────────────────────────────
+//  Results Phase
+// ──────────────────────────────────────────
+function renderResultsPhase() {
+  document.getElementById('resultsRoundNum').textContent = G.currentRound;
+  document.getElementById('resultsError').classList.remove('show');
+
+  const r = G.currentRound;
+  const bids = G.bids[G.bids.length - 1];
+  const order = biddingOrder();
+
+  document.getElementById('resultsInfoBar').innerHTML = `
+    <div class="info-chip">🃏 <strong>${r}</strong> Stiche zu vergeben</div>
+    <div class="info-chip">Summe muss <strong>${r}</strong> ergeben</div>
+  `;
+
+  const list = document.getElementById('resultsList');
+  list.innerHTML = '';
+  order.forEach(pi => {
+    const p = G.players[pi];
+    const bid = bids[pi];
+    list.insertAdjacentHTML('beforeend', `
+      <div class="player-input-row" id="res_row_${pi}">
+        <div class="player-info">
+          <div class="dot" style="background:${p.color}"></div>
+          <div>
+            <div class="player-name-label">${p.name}</div>
+            <div class="player-sub-label">Angesagt: <strong>${bid}</strong></div>
+          </div>
+        </div>
+        <div class="num-input-wrap">
+          <button class="num-btn" onclick="changeTrickValue(${pi}, -1)">−</button>
+          <div class="num-display" id="trick_val_${pi}">0</div>
+          <button class="num-btn" onclick="changeTrickValue(${pi}, +1)">+</button>
+        </div>
+      </div>
+    `);
+  });
+}
+
+function changeTrickValue(pi, delta) {
+  const el = document.getElementById(`trick_val_${pi}`);
+  const cur = parseInt(el.textContent) || 0;
+  const next = Math.max(0, Math.min(G.currentRound, cur + delta));
+  el.textContent = next;
+  updateTricksTotal();
+}
+
+function updateTricksTotal() {
+  const r = G.currentRound;
+  let sum = 0;
+  G.players.forEach((_, pi) => {
+    const el = document.getElementById(`trick_val_${pi}`);
+    if (el) sum += parseInt(el.textContent) || 0;
+  });
+  const infoBar = document.getElementById('resultsInfoBar');
+  const cls = sum === r ? 'ok' : (sum > r ? 'warn' : '');
+  infoBar.innerHTML = `
+    <div class="info-chip">🃏 <strong>${r}</strong> Stiche zu vergeben</div>
+    <div class="info-chip ${cls}">Vergeben: <strong>${sum}</strong> / ${r}</div>
+  `;
+}
+
+function confirmResults() {
+  const n = G.players.length;
+  const r = G.currentRound;
+  const bids = G.bids[G.bids.length - 1];
+  const errEl = document.getElementById('resultsError');
+
+  const trickRow = new Array(n);
+  G.players.forEach((_, pi) => {
+    trickRow[pi] = parseInt(document.getElementById(`trick_val_${pi}`)?.textContent) || 0;
+  });
+
+  const total = trickRow.reduce((a, b) => a + b, 0);
+  if (total !== r) {
+    errEl.textContent = `Die Summe der Stiche (${total}) muss genau ${r} ergeben.`;
+    errEl.classList.add('show');
+    return;
+  }
+  errEl.classList.remove('show');
+
+  G.tricks.push(trickRow);
+
+  // Calculate scores
+  const scoreRow = new Array(n);
+  G.players.forEach((_, pi) => {
+    const bid = bids[pi];
+    const got = trickRow[pi];
+    if (bid === got) {
+      scoreRow[pi] = 20 + bid * 10;
+    } else {
+      scoreRow[pi] = -10 * Math.abs(got - bid);
+    }
+    G.totals[pi] += scoreRow[pi];
+  });
+  G.scores.push(scoreRow);
+
+  showPhase('roundEnd');
+  renderRoundEnd();
+}
+
+// ──────────────────────────────────────────
+//  Round End
+// ──────────────────────────────────────────
+function renderRoundEnd() {
+  const r = G.currentRound;
+  const n = G.players.length;
+  const bids   = G.bids[r - 1];
+  const tricks = G.tricks[r - 1];
+  const scores = G.scores[r - 1];
+
+  document.getElementById('roundEndNum').textContent = r;
+
+  // Sort by score delta desc for this round display
+  const order = G.players.map((_, i) => i).sort((a, b) => scores[b] - scores[a]);
+
+  const rl = document.getElementById('roundResultList');
+  rl.innerHTML = '';
+  order.forEach(pi => {
+    const s = scores[pi];
+    const cls = s > 0 ? 'score-pos' : s < 0 ? 'score-neg' : 'score-zero';
+    const prefix = s > 0 ? '+' : '';
+    rl.insertAdjacentHTML('beforeend', `
+      <div class="result-row">
+        <div class="dot" style="background:${G.players[pi].color};width:10px;height:10px;border-radius:50%;flex-shrink:0"></div>
+        <div style="flex:1">
+          <div class="result-name">${G.players[pi].name}</div>
+          <div class="result-detail">Angesagt: ${bids[pi]} · Gemacht: ${tricks[pi]}</div>
+        </div>
+        <div class="result-score ${cls}">${prefix}${s}</div>
+      </div>
+    `);
+  });
+
+  renderScoreTable('scoreTable');
+
+  const nextBtn = document.getElementById('nextRoundBtn');
+  if (r >= G.maxRounds) {
+    nextBtn.textContent = '🏆 Endergebnis anzeigen';
+  } else {
+    nextBtn.textContent = `Runde ${r + 1} starten →`;
+  }
+}
+
+function renderScoreTable(tableId) {
+  const n = G.players.length;
+  const r = G.currentRound;
+  const table = document.getElementById(tableId);
+
+  // Header
+  let html = '<thead><tr><th>Spieler</th>';
+  for (let rd = 1; rd <= r; rd++) html += `<th>R${rd}</th>`;
+  html += '<th>Gesamt</th></tr></thead><tbody>';
+
+  // Sort by total desc
+  const order = G.players.map((_, i) => i).sort((a, b) => G.totals[b] - G.totals[a]);
+
+  order.forEach((pi, rank) => {
+    html += `<tr>`;
+    html += `<td><span style="color:${G.players[pi].color}">●</span> ${G.players[pi].name}${rank===0?' 👑':''}</td>`;
+    for (let rd = 1; rd <= r; rd++) {
+      const s = G.scores[rd - 1][pi];
+      const cls = s > 0 ? 'score-pos' : s < 0 ? 'score-neg' : 'score-zero';
+      html += `<td class="${cls}">${s > 0 ? '+' : ''}${s}</td>`;
+    }
+    const totalCls = rank === 0 ? 'rank-1 total-col' : 'total-col';
+    html += `<td class="${totalCls}">${G.totals[pi]}</td>`;
+    html += '</tr>';
+  });
+
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+function nextRound() {
+  if (G.currentRound >= G.maxRounds) {
+    showPhase('gameEnd');
+    renderGameEnd();
+    return;
+  }
+  G.dealerIndex = (G.dealerIndex + 1) % G.players.length;
+  G.currentRound++;
+  showPhase('bidding');
+  renderBiddingPhase();
+}
+
+// ──────────────────────────────────────────
+//  Game End
+// ──────────────────────────────────────────
+function renderGameEnd() {
+  const order = G.players.map((_, i) => i).sort((a, b) => G.totals[b] - G.totals[a]);
+  const medals = ['🥇', '🥈', '🥉'];
+  const classes = ['first', 'second', 'third'];
+
+  const podium = document.getElementById('finalPodium');
+  podium.innerHTML = '';
+  order.forEach((pi, rank) => {
+    const medal = medals[rank] || `${rank + 1}.`;
+    const cls = classes[rank] || '';
+    podium.insertAdjacentHTML('beforeend', `
+      <div class="podium-row ${cls}">
+        <div class="podium-medal">${medal}</div>
+        <div class="podium-name" style="color:${G.players[pi].color}">${G.players[pi].name}</div>
+        <div class="podium-score">${G.totals[pi]} Pkt.</div>
+      </div>
+    `);
+  });
+
+  renderScoreTable('finalScoreTable');
+}
+
+function resetGame() {
+  G.phase = 'setup';
+  G.players = [];
+  G.bids = [];
+  G.tricks = [];
+  G.scores = [];
+  G.totals = [];
+  G.currentRound = 1;
+  showPhase('setup');
+  document.getElementById('roundBadge').style.display = 'none';
+}
+
+// ──────────────────────────────────────────
+//  Init
+// ──────────────────────────────────────────
+document.getElementById('numPlayersSelect').addEventListener('change', updateSetupInfo);
+updatePlayerNameInputs();
+updateSetupInfo();
+</script>
+
+</body>
+</html>
